@@ -16,6 +16,8 @@ import { startVelvet } from './velvet.js';
 const $ = id => document.getElementById(id);
 const { width: W, height: H, exposureSeconds, developSeconds } = CONFIG;
 const RING = 94.25;                                   // circumference of the clock ring
+const READOUT_SHOWN = 30;                             // a readout clock past all its typing: show every line
+const READOUT_IN_VIDEO_MS = 2000;                     // the video keeps at least this much of the finished plate
 
 const ui = {
   canvas: $('plate'), video: $('replay'), home: $('home'), message: $('message'), bar: $('bar'),
@@ -38,6 +40,7 @@ try { session.mode = localStorage.getItem('realcam-mode') || 'stroke'; } catch {
 // ---------- start-up ----------
 
 async function boot() {
+  document.fonts?.load('500 44px "Big Shoulders Display"').catch(() => {});   // fetch the readout font early, so the ending never waits for it
   let shaders;
   try {
     shaders = await loadShaders(['vertex', 'common', 'effects', 'trace', 'develop', 'page', 'velvet', 'trails.vert', 'trails']);
@@ -190,7 +193,7 @@ function loop(now) {
     plate.render(1, clock);
   } else if (s.state === 'page') {
     plate.render(1, clock);                              // the image keeps oozing in its frame
-    plate.renderPage((now - s.pageAt) / 1000);
+    plate.renderPage(READOUT_SHOWN);                    // the readout appears at once, fully written
     if (s.recorder && s.recorder.seconds > CONFIG.maxVideoSeconds) finishVideo();
   } else {
     plate.render(0, clock);
@@ -213,6 +216,9 @@ async function saveImage() {
 // The video keeps recording on the album page until you save it, watch it,
 // or start again (or CONFIG.maxVideoSeconds passes).
 async function finishVideo() {
+  // make sure the video holds the finished plate, readout and all, before it stops
+  const shown = performance.now() - session.pageAt;
+  if (session.recorder && shown < READOUT_IN_VIDEO_MS) await new Promise(r => setTimeout(r, READOUT_IN_VIDEO_MS - shown));
   if (session.recorder) { const r = session.recorder; session.recorder = null; session.video = await r.stop(); }
   return session.video;
 }
