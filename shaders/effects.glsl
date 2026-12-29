@@ -3,7 +3,7 @@
 //
 // uType: 0 push · 1 morph · 2 twirl · 3 melt · 4 mosh
 // To add an effect: give it a number here, add its name to CONFIG.effects,
-// and give it a colour in develop.glsl (typeColor).
+// and match its shape in trace.glsl if it is unusual.
 
 uniform sampler2D uSrc;
 uniform vec2 uRes;          // image size in pixels
@@ -45,9 +45,9 @@ void main() {
 
   vec4 col = texture2D(uSrc, clamp(s / uRes, 0., 1.));
 
-  if (uType > 3.5 && hash(floor(px / 14.) + uSeed * 3.) < f * .3) {   // mosh: colour channels split
-    col.r = texture2D(uSrc, clamp((s + vec2(7., 0.)) / uRes, 0., 1.)).r;
-    col.b = texture2D(uSrc, clamp((s - vec2(7., 0.)) / uRes, 0., 1.)).b;
+  if (uType > 3.5) {                        // mosh: some blocks hold one pixel, all colours still the photo's
+    vec2 hold = floor(px / 14.);
+    if (hash(hold + uSeed * 3.) < f * .2) col = texture2D(uSrc, clamp((s + (hold + .5) * 14. - px) / uRes, 0., 1.));
   }
   gl_FragColor = col;
 }

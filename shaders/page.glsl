@@ -1,6 +1,5 @@
-// THE READOUT, drawn over the finished image (which keeps oozing underneath,
-// see develop.glsl). A dark strip fades in along the bottom, then the robot
-// types each line, one letter at a time.
+// THE READOUT, drawn over the finished image: the lettering alone, in colours
+// taken from the photo (see page.js).
 //
 // uL*: where each line is (x0, x1, y0, y1) · uD*: when it types (start, seconds, letters)
 
@@ -18,10 +17,7 @@ float typed(vec4 box, vec3 when, vec2 uv) {
 
 void main() {
   vec2 uv = vUv;
-  float strip = smoothstep(.077, .058, uv.y) * smoothstep(0., .6, uClock) * .9;
   vec4 ink = texture2D(uInk, uv);
   float w = max(max(typed(uL0, uD0, uv), typed(uL1, uD1, uv)), typed(uL2, uD2, uv));
-  float a = max(strip, ink.a * w);
-  vec3 col = mix(vec3(.02, .005, .01), ink.rgb, ink.a * w / max(a, .001));
-  gl_FragColor = vec4(col, a);
+  gl_FragColor = vec4(ink.rgb / max(ink.a, .001), ink.a * w);
 }
