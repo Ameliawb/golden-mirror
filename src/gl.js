@@ -1,5 +1,5 @@
 // Small WebGL 1 helpers: shaders, textures, framebuffers and the one rectangle
-// every pass draws. Nothing RealCam-specific lives here.
+// every pass draws. Nothing Golden Mirror specific lives here.
 
 export async function loadShaders(names) {
   const out = {};

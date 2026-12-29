@@ -3,12 +3,11 @@
 //   original – the photo as it was taken, so the develop can replay the change
 //   trace   – what happened to every pixel and when (see shaders/trace.glsl)
 //   page    – the readout that types itself at the end
-//   trails  – your finger paths, replayed as light during the develop (trails.js)
+//   recipe  – which develop this plate gets (recipe.js)
 // Every finger dab runs two passes: effects.glsl changes the image,
 // trace.glsl records it. render() draws the image or the develop to the screen.
 
 import { createGL, createProgram, createTexture, createFramebuffer, drawRect, uploadCanvas } from './gl.js';
-import { Trails } from './trails.js';
 
 export class Plate {
   constructor(canvas, shaders, width, height) {
@@ -31,7 +30,7 @@ export class Plate {
     this.page = { ink: createTexture(gl, width, height), lines: null };   // the readout (see page.js / page.glsl)
     this.seed = Math.random() * 100;
     this.exposureUsed = 1;                              // 0..1, set when the develop starts
-    this.trails = new Trails(gl, shaders);              // finger paths replayed as light
+    this.recipe = null;                                 // set by main.js when the develop starts
   }
 
   loadPhoto(canvas2d) {
@@ -46,7 +45,8 @@ export class Plate {
   }
 
   // One dab of an effect. pos/prev are 0..1 with y up. time is 0..1 through the exposure.
-  dab({ type, pos, prev, radius, strength, seed, time }) {
+  // record: false leaves the trace alone (used when the develop drags your strokes again).
+  dab({ type, pos, prev, radius, strength, seed, time, record = true }) {
     const gl = this.gl, next = 1 - this.current;
     gl.viewport(0, 0, this.w, this.h);
 
@@ -65,6 +65,8 @@ export class Plate {
     gl.uniform1f(u.uSeed, seed);
     drawRect(gl, this.programs.effects);
     this.current = next;
+
+    if (!record) return;
 
     ({ program, uniforms: u } = this.programs.trace);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.traceFb);
@@ -96,9 +98,12 @@ export class Plate {
     gl.uniform1f(u.uT, clock);
     gl.uniform1f(u.uSeed, this.seed);
     gl.uniform1f(u.uTMax, this.exposureUsed);
+    const r = this.recipe;
+    if (r) gl.uniform2f(u.uHand, r.hand[0], r.hand[1]);
+    if (r) for (const part of ['matter', 'arrive', 'move', 'leave', 'scale', 'angle', 'soft', 'lean', 'folds'])
+      gl.uniform1f(u['u' + part[0].toUpperCase() + part.slice(1)], r[part]);
     drawRect(gl, this.programs.develop);
     gl.activeTexture(gl.TEXTURE0);
-    if (progress > 0 && progress < 1 && !target) this.trails.draw(progress, clock, this.exposureUsed);
   }
 
   // Hand the readout its layer.

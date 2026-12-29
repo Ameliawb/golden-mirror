@@ -1,6 +1,6 @@
 // Fingers → dabs. Each finger on the plate becomes a stroke with its own random
-// effect, size and strength. Moves are turned into evenly spaced dabs; a finger
-// held still keeps deepening a morph, twirl or melt.
+// effect, size and strength. Every other stroke is a storm, where each dab differs.
+// Moves are turned into evenly spaced dabs; a finger held still keeps deepening a morph, twirl or melt.
 
 import { CONFIG } from './config.js';
 
@@ -21,14 +21,11 @@ function strokeSettings(type) {
 }
 
 export class Fingers {
-  constructor(canvas, plate, { onEffect }) {
+  constructor(canvas, plate) {
     this.canvas = canvas;
     this.plate = plate;
-    this.onEffect = onEffect;        // called with an effect name, for the on-screen flash
-    this.mode = 'stroke';
     this.active = false;
     this.strokes = new Map();        // pointerId → stroke
-    this.shift = { type: 0, until: 0 };
     this.paths = [];                 // every stroke's path, for the develop: { type, points: [[u, v, seconds]] }
     this.startedAt = 0;              // when the exposure clock started
 
@@ -43,25 +40,15 @@ export class Fingers {
     return [(e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height];
   }
 
-  pickEffect() {
-    if (this.mode !== 'shift') return randomEffect();
-    const now = performance.now();
-    if (now > this.shift.until) {
-      this.shift = { type: randomEffect(), until: now + 1500 + Math.random() * 1500 };
-      this.onEffect(CONFIG.effects[this.shift.type]);
-    }
-    return this.shift.type;
-  }
-
   down(e) {
     e.preventDefault();
     if (!this.active) return;
     try { this.canvas.setPointerCapture(e.pointerId); } catch {}
-    const type = this.pickEffect(), uv = this.toUv(e);
+    const type = randomEffect(), uv = this.toUv(e);
+    const storm = this.paths.length % 2 === 1;                // every other stroke is a storm
     const path = { type, points: [[...uv, this.seconds()]] };
     this.paths.push(path);
-    this.strokes.set(e.pointerId, { type, ...strokeSettings(type), last: uv, pending: [], path });
-    if (this.mode === 'stroke') this.onEffect(CONFIG.effects[type]);
+    this.strokes.set(e.pointerId, { type, storm, ...strokeSettings(type), last: uv, pending: [], path });
   }
 
   move(e) {
@@ -83,10 +70,6 @@ export class Fingers {
     let budget = 12;                                        // max dabs per frame, keeps phones smooth
     const { width: W, height: H } = CONFIG;
     for (const s of this.strokes.values()) {
-      if (this.mode === 'shift') {
-        const type = this.pickEffect();
-        if (type !== s.type) Object.assign(s, { type }, strokeSettings(type));
-      }
       if (!s.pending.length) {                              // finger held still
         if (s.type !== 0 && s.type !== 4 && budget-- > 0)
           this.plate.dab({ type: s.type, pos: s.last, prev: s.last, radius: s.radius, strength: s.strength * .22, seed: s.seed, time });
@@ -98,10 +81,9 @@ export class Fingers {
         let prev = s.last;
         for (let i = 1; i <= steps && budget > 0; i++, budget--) {
           const pos = [s.last[0] + (to[0] - s.last[0]) * i / steps, s.last[1] + (to[1] - s.last[1]) * i / steps];
-          if (this.mode === 'storm') {
+          if (s.storm) {
             const type = randomEffect(), r = strokeSettings(type);
             this.plate.dab({ type, pos, prev, radius: r.radius * .8, strength: r.strength * .6, seed: s.seed, time });
-            if (Math.random() < .04) this.onEffect(CONFIG.effects[type]);
           } else {
             const strength = s.type === 0 ? s.strength : s.strength * .5;
             this.plate.dab({ type: s.type, pos, prev, radius: s.radius, strength, seed: s.seed, time });
