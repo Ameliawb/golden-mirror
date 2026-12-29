@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>RealCam</title>
-<meta name="description" content="RealCam is a phone camera metatool by Amelia Winger-Bearskin: take a photo, then push, morph, twirl, melt and pixel-mosh it with your fingers for 30 seconds before it develops, your strokes replaying in black oil-slick ooze as the image emerges. Saves a 1080x1350 image and a video.">
+<title>Golden Mirror</title>
+<meta name="description" content="Golden Mirror is a phone camera metatool by Amelia Winger-Bearskin: take a photo, then push, morph, twirl, melt and pixel-mosh it with your fingers for 30 seconds before it develops into a mirrored, folded image made only from your photo's own colours. Saves a 1080x1350 image and a video.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Big+Shoulders+Display:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500&family=Figtree:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header id="top">
-  <h1>RealCam</h1>
+  <h1>Golden Mirror</h1>
+  <button id="song" type="button">Song on</button>
   <div id="clock" hidden>
     <svg viewBox="0 0 36 36" aria-hidden="true">
-      <defs><linearGradient id="iridescent" x1="0" x2="1"><stop offset="0" stop-color="#e0478c"/><stop offset=".5" stop-color="#7a5cff"/><stop offset="1" stop-color="#4fd6e8"/></linearGradient></defs>
-      <circle cx="18" cy="18" r="15" fill="none" stroke="#3a2a30" stroke-width="3"/>
-      <circle id="ring" cx="18" cy="18" r="15" fill="none" stroke="url(#iridescent)" stroke-width="3" stroke-dasharray="94.25" stroke-dashoffset="0"/>
+      <circle cx="18" cy="18" r="15" fill="none" stroke="#4a3226" stroke-width="3"/>
+      <circle id="ring" cx="18" cy="18" r="15" fill="none" stroke="#f0d48a" stroke-width="3" stroke-dasharray="94.25" stroke-dashoffset="0"/>
     </svg>
     <span id="seconds">30</span>
   </div>
@@ -27,7 +27,6 @@
   <div id="frame">
     <canvas id="plate" width="1080" height="1350"></canvas>
     <video id="replay" playsinline loop muted hidden></video>
-    <div id="flash" aria-live="polite"></div>
     <div id="tapHint" hidden><span>Touch to start the clock</span></div>
   </div>
   <div id="caption"></div>
@@ -36,22 +35,17 @@
 <nav id="bar"></nav>
 
 <section id="home">
-  <canvas id="velvet"></canvas>
+  <canvas id="desert" aria-hidden="true"></canvas>
   <div id="card">
-    <div class="meta"><span id="plateNo">plate no. 0000</span><span>exposure 0:30</span></div>
-    <h2>RealCam</h2>
-    <p class="lede">Take a photograph of now, then intervene. Every stroke pushes, morphs, twirls, melts or moshes it. When the clock runs out, the plate develops.</p>
-    <div class="small-label">how random</div>
-    <div class="choice" id="modes">
-      <button data-mode="stroke">Each stroke</button>
-      <button data-mode="shift">Shifting</button>
-      <button data-mode="storm">Storm</button>
-    </div>
+    <h2>Golden Mirror</h2>
+    <p class="tagline">Sci-Fi camera for everyday life</p>
+    <p class="lede">Take a photo of where you are. You have 30 seconds to put your fingers all over it. Then it develops, folds, and comes back as something else.</p>
     <div class="row">
       <label class="button primary" for="takePhoto">Take photo</label>
       <label class="button" for="choosePhoto">Choose photo</label>
     </div>
-    <p class="epigraph">for the children of the future, waiting for the beginning of the world<span class="byline">a metatool by Amelia Winger-Bearskin</span></p>
+    <p class="epigraph">for the children of the future, waiting for the beginning of the world<span class="byline">a metatool by Amelia Winger-Bearskin, made alongside the film <i>TWO BODIES</i>, with songs from the film</span></p>
+    <span id="plateNo" hidden></span>
   </div>
 </section>
 

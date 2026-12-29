@@ -1,15 +1,12 @@
-/* RealCam: 1900s darkroom × cyberpunk × goth. Oxblood velvet, pewter, oil-slick rainbow. */
+/* Golden Mirror: sandstone brown, dusk white and one gold disc, from the film TWO BODIES. */
 
 :root {
   color-scheme: dark;
-  --bg: #120306;
-  --ink: #efe6dc;
-  --mute: #a8939a;
-  --pewter: #6f6268;
-  --pink: #e0478c;
-  --violet: #7a5cff;
-  --cyan: #4fd6e8;
-  --iridescent: linear-gradient(100deg, var(--pink), var(--violet), var(--cyan));
+  --bg: #1f120d;
+  --ink: #f6ead8;
+  --mute: #c9ab94;
+  --line: #6b4836;
+  --gold: #f0d48a;
 }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
@@ -18,72 +15,51 @@ body {
   margin: 0; height: 100dvh; overflow: hidden;
   display: flex; flex-direction: column;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  color: var(--ink); font: 17px/1.45 'IM Fell English', Georgia, serif;
-  background:
-    radial-gradient(90% 60% at 20% 10%, #3a0a12 0%, transparent 60%),
-    radial-gradient(80% 70% at 90% 90%, #2a0610 0%, transparent 55%), var(--bg);
+  color: var(--ink); font: 17px/1.45 Figtree, system-ui, sans-serif; background: var(--bg);
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
 }
 
 button, .button {
-  font: inherit; color: var(--ink); background: rgba(20, 4, 8, .55);
-  border: 1px solid var(--pewter); border-radius: 2px;
+  font: inherit; color: var(--ink); background: none; font-weight: 500;
+  border: 1.5px solid var(--line); border-radius: 999px;
   height: 48px; min-width: 48px; padding: 0 18px;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   cursor: pointer; white-space: nowrap;
 }
-button:focus-visible, .button:focus-within { outline: 2px solid var(--cyan); outline-offset: 2px; }
+button:focus-visible, .button:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
 button:disabled { opacity: .35; }
-.primary { border: 1.5px solid transparent; background: linear-gradient(#2a0911, #2a0911) padding-box, var(--iridescent) border-box; }
+.primary { border-color: var(--gold); background: var(--gold); color: #2a170d; }
 
 /* top bar */
 #top { height: 54px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
-#top h1 { font: 400 28px/1 UnifrakturMaguntia, serif; margin: 0; }
-#clock { display: flex; align-items: center; gap: 8px; font: 500 17px 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+#top h1 { font: 500 30px/1 'Big Shoulders Display', 'Arial Narrow', sans-serif; margin: 0; }
+#song { height: 44px; margin-left: auto; margin-right: 12px; padding: 0 14px; font-size: 14px; }
+#clock { display: flex; align-items: center; gap: 8px; font: 500 17px Figtree, sans-serif; font-variant-numeric: tabular-nums; }
 #clock svg { width: 34px; height: 34px; transform: rotate(-90deg); }
 
 /* the plate */
 #stage { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 4px 12px; }
 #frame { position: relative; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
-#plate { display: block; touch-action: none; background: #0c0204; }
+#plate { display: block; touch-action: none; background: #120a07; }
 #replay { position: absolute; left: 0; top: 0; background: #000; }
-#flash {
-  position: absolute; left: 0; right: 0; top: 16px; text-align: center; pointer-events: none;
-  font: italic 34px/1 'IM Fell English', serif;
-  background: linear-gradient(100deg, #ffd0e6, #c9b8ff, #b9f3ff); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .8)); opacity: 0; transition: opacity .25s;
-}
-#flash.show { opacity: 1; }
 #tapHint { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
-#tapHint span { background: rgba(18, 3, 6, .7); border: 1px solid var(--pewter); padding: 10px 16px; font-style: italic; }
-#caption { font: 400 11px/1.3 'IBM Plex Mono', monospace; color: var(--mute); text-align: center; }
-#message { flex: none; min-height: 18px; padding: 0 12px; text-align: center; font: italic 14px 'IM Fell English', serif; color: var(--mute); }
+#tapHint span { background: rgba(31, 18, 13, .82); border-radius: 999px; padding: 10px 18px; }
+#caption { font: 400 13px/1.3 Figtree, sans-serif; color: var(--mute); text-align: center; }
+#message { flex: none; min-height: 18px; padding: 0 12px; text-align: center; font: 400 15px Figtree, sans-serif; color: var(--mute); }
 #bar { flex: none; min-height: 80px; padding: 10px 14px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
 
 /* home */
-#home { position: fixed; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #0c0204; }
-#velvet { position: absolute; inset: 0; width: 100%; height: 100%; }
-#card {
-  position: relative; width: min(100% - 40px, 460px); padding: 30px 24px 26px;
-  display: flex; flex-direction: column; gap: 18px;
-  background: rgba(14, 2, 5, .62); border: 1px solid var(--pewter);
-  outline: 1px solid rgba(111, 98, 104, .5); outline-offset: 6px;
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-}
-#card .meta { font: 400 12px 'IBM Plex Mono', monospace; color: var(--mute); display: flex; justify-content: space-between; }
-#card h2 {
-  margin: 0; font: 400 clamp(58px, 17vw, 84px)/.9 UnifrakturMaguntia, serif;
-  background: linear-gradient(100deg, #ffd6ea 0%, #efe6dc 40%, #c9b8ff 75%, #b9f3ff 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
+#home { position: fixed; inset: 0; z-index: 4; display: flex; flex-direction: column; overflow-y: auto; background: var(--bg); }
+/* the picture ends in a curve, like the edge of a round mirror */
+#desert { flex: 1 0 240px; min-height: 0; width: 100%; display: block; border-radius: 0 0 50% 50% / 0 0 72px 72px; }
+#card { flex: none; width: 100%; max-width: 520px; margin: 0 auto; padding: 20px 22px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+#card h2 { margin: 0; font: 500 clamp(56px, 17.5vw, 84px)/.9 'Big Shoulders Display', 'Arial Narrow', sans-serif; color: var(--gold); }
 #card p { margin: 0; }
-#card .lede { font-size: 19px; line-height: 1.35; }
-#card .epigraph { font-style: italic; font-size: 14px; color: var(--mute); border-top: 1px solid rgba(111, 98, 104, .5); padding-top: 14px; }
-#card .byline { display: block; margin-top: 8px; font: 400 12px 'IBM Plex Mono', monospace; font-style: normal; color: var(--ink); }
-.small-label { font: 400 12px 'IBM Plex Mono', monospace; color: var(--mute); margin-bottom: -10px; }
-.choice { display: flex; gap: 4px; border: 1px solid var(--pewter); padding: 3px; }
-.choice button { flex: 1; height: 40px; border: 0; background: none; padding: 0 6px; font-size: 16px; color: var(--mute); }
-.choice button.on { background: var(--ink); color: var(--bg); }
-.row { display: flex; gap: 10px; flex-wrap: wrap; }
+#card .tagline { font-size: 19px; font-weight: 500; margin-top: -4px; }
+#card .lede { font-size: 16px; color: var(--mute); }
+#card .epigraph { font-size: 14px; font-style: italic; color: var(--ink); padding-top: 4px; }
+#card .byline { display: block; margin-top: 6px; font-size: 13px; font-style: normal; color: var(--mute); }
+.row { display: flex; gap: 10px; }
+.row .button { flex: 1; }
+@media (min-width: 900px) { #home { flex-direction: row; align-items: center; } #desert { height: 100%; border-radius: 0 50% 50% 0 / 0 50% 50% 0; } #card { width: 480px; margin: 0; padding: 40px; } }
 
-@media (prefers-reduced-motion: reduce) { #flash { transition: none; } }
