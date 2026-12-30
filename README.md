@@ -41,6 +41,7 @@ photo ─▶ 30 s of strokes ─▶ a develop nobody has seen before ─▶ read
 | `src/config.js` | Size, timings, effect list. Start here. |
 | `src/main.js` | The session: home → exposing → developing → page, and the buttons |
 | `src/plate.js` | The image engine: textures, the dab passes, drawing the develop and page |
+| `src/demo.js` | The demo finger that shows a waiting photo can be pushed around |
 | `src/fingers.js` | Turns fingers into dabs; every other stroke is a storm; records your paths |
 | `src/recipe.js` | Picks a new develop for every plate, and reads your hands |
 | `src/wakes.js` | Runs your strokes again during the develop |

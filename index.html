@@ -17,7 +17,7 @@
   <div id="clock" hidden>
     <svg viewBox="0 0 36 36" aria-hidden="true">
       <circle cx="18" cy="18" r="15" fill="none" stroke="#4a3226" stroke-width="3"/>
-      <circle id="ring" cx="18" cy="18" r="15" fill="none" stroke="#f0d48a" stroke-width="3" stroke-dasharray="94.25" stroke-dashoffset="0"/>
+      <circle id="ring" cx="18" cy="18" r="15" fill="none" stroke="#56d3c7" stroke-width="3" stroke-dasharray="94.25" stroke-dashoffset="0"/>
     </svg>
     <span id="seconds">30</span>
   </div>
@@ -27,7 +27,13 @@
   <div id="frame">
     <canvas id="plate" width="1080" height="1350"></canvas>
     <video id="replay" playsinline loop muted hidden></video>
-    <div id="tapHint" hidden><span>Touch to start the clock</span></div>
+    <div id="demo" hidden>
+      <canvas id="clean" width="540" height="675" aria-hidden="true"></canvas>
+      <div id="hand" aria-hidden="true">
+        <svg viewBox="0 0 100 130"><path d="M38 14a11 11 0 0 1 22 0v42c2-7 17-7 18 2 3-6 16-5 16 4v30c0 22-14 36-34 36-17 0-26-7-33-20L8 82c-5-10 7-17 14-9l16 17z" fill="#f6ead8" stroke="#2a170d" stroke-width="4" stroke-linejoin="round"/></svg>
+      </div>
+      <p id="demoText"></p>
+    </div>
   </div>
   <div id="caption"></div>
 </main>
@@ -39,7 +45,7 @@
   <div id="card">
     <h2>Golden Mirror</h2>
     <p class="tagline">Sci-Fi camera for everyday life</p>
-    <p class="lede">Take a photo of where you are. You have 30 seconds to put your fingers all over it. Then it develops, folds, and comes back as something else.</p>
+    <p class="lede">Take a photo of where you are. You have 30 seconds to push it around with your fingers. Then it develops, folds, and comes back as something else.</p>
     <div class="row">
       <label class="button primary" for="takePhoto">Take photo</label>
       <label class="button" for="choosePhoto">Choose photo</label>
