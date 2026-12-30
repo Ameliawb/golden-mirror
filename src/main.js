@@ -11,6 +11,7 @@ import { Fingers } from './fingers.js';
 import { makePage, readoutColours } from './page.js';
 import { pickRecipe, PACE } from './recipe.js';
 import { Wakes } from './wakes.js';
+import { Demo } from './demo.js';
 import { canRecord, startRecording } from './recorder.js';
 import { saveFile } from './save.js';
 import * as song from './song.js';
@@ -20,17 +21,18 @@ const $ = id => document.getElementById(id);
 const { width: W, height: H, exposureSeconds, developSeconds } = CONFIG;
 const RING = 94.25;                                   // circumference of the clock ring
 const READOUT_SHOWN = 30;                             // a readout clock past all its typing: show every line
+const NUDGE_AFTER = 2;                                // seconds of not dragging before the demo hand comes back
 const SONG_FADE_MS = 1000;                            // the song fades before the video stops
 const READOUT_IN_VIDEO_MS = 2000;                     // the video keeps at least this much of the finished plate
 
 const ui = {
   canvas: $('plate'), video: $('replay'), home: $('home'), message: $('message'), bar: $('bar'),
-  clock: $('clock'), ring: $('ring'), seconds: $('seconds'), tapHint: $('tapHint'),
+  clock: $('clock'), ring: $('ring'), seconds: $('seconds'),
   caption: $('caption'), plateNo: $('plateNo'),
 };
 const say = text => { ui.message.textContent = text || ''; };
 
-let plate, fingers, wakes;
+let plate, fingers, wakes, demo;
 const session = {
   state: 'home',
   plateNo: '0000',
@@ -52,6 +54,7 @@ async function boot() {
     return;
   }
   fingers = new Fingers(ui.canvas, plate);
+  demo = new Demo(plate, { hint: $('demo'), hand: $('hand'), clean: $('clean'), label: $('demoText') });
   startDesert($('desert'), shaders, () => session.state === 'home');
   ui.canvas.addEventListener('pointerdown', () => { if (session.state === 'ready') startExposure(); }, true);
   new ResizeObserver(fitPlate).observe($('stage'));
@@ -59,7 +62,7 @@ async function boot() {
   setupSong();
   newPlateNumber();
   requestAnimationFrame(loop);
-  if (location.hash === '#debug-develop') window.mirrorDebug = { plate, session, fingers, song };
+  if (location.hash === '#debug-develop') window.mirrorDebug = { plate, session, fingers, song, demo };
 }
 
 function setupHome() {
@@ -100,7 +103,7 @@ function readPhoto(input) {
     c.getContext('2d').drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
     URL.revokeObjectURL(url);
     plate.loadPhoto(c);
-    ready();
+    ready(c);
   };
   img.onerror = () => { URL.revokeObjectURL(url); say('That image could not be opened. Try a JPEG or PNG.'); };
   img.src = url;
@@ -108,16 +111,17 @@ function readPhoto(input) {
 
 // ---------- the states ----------
 
-function ready() {
+function ready(photo) {
   song.unlock();                                       // the camera may have paused the sound
   session.state = 'ready';
   session.video = null; session.still = null; session.page = null;
   fingers.paths = [];
-  ui.home.hidden = true; ui.tapHint.hidden = false; ui.clock.hidden = false;
+  ui.home.hidden = true; ui.clock.hidden = false;
   ui.seconds.textContent = exposureSeconds; ui.ring.style.strokeDashoffset = 0;
   ui.caption.textContent = `plate no. ${session.plateNo} · exposure 0:${exposureSeconds}`;
-  hideVideo(); say('');
+  hideVideo(); say(`Your ${exposureSeconds} seconds start when you touch it`);
   buttons([['New photo', goHome]]);
+  demo.start(performance.now(), { photo, text: 'Drag your finger to push the picture' });
   requestAnimationFrame(fitPlate);
 }
 
@@ -126,7 +130,7 @@ function startExposure() {
   session.startedAt = performance.now();
   fingers.startedAt = session.startedAt;
   fingers.active = true;
-  ui.tapHint.hidden = true;
+  demo.stop(); say('');
   buttons([['Develop now', () => session.state === 'exposing' && startDevelop(), 'developNow'], ['New photo', goHome]]);
   song.play();
   if (canRecord(ui.canvas)) {
@@ -135,6 +139,7 @@ function startExposure() {
 }
 
 function startDevelop() {
+  demo.stop();
   session.state = 'developing';
   session.developAt = performance.now();
   fingers.active = false; fingers.clear();
@@ -171,7 +176,8 @@ function goHome() {
   session.state = 'home';
   fingers.active = false; fingers.clear();
   hideVideo(); newPlateNumber();
-  ui.home.hidden = false; ui.tapHint.hidden = true; ui.clock.hidden = true;
+  demo.stop();
+  ui.home.hidden = false; ui.clock.hidden = true;
   buttons([]); say('');
 }
 
@@ -185,7 +191,10 @@ function loop(now) {
   if (s.state === 'exposing') {
     const used = (now - s.startedAt) / 1000;
     fingers.apply(Math.min(1, used / exposureSeconds));
-    const left = Math.max(0, exposureSeconds - used);
+    const left = Math.max(0, exposureSeconds - used), moved = fingers.paths.some(p => p.points.length > 4);
+    if (moved) demo.stop();
+    else if (used > NUDGE_AFTER && !demo.on) demo.start(now, { push: false, text: 'Keep your finger down and drag' });
+    demo.step(now);
     ui.seconds.textContent = Math.ceil(left);
     ui.ring.style.strokeDashoffset = RING * (1 - left / exposureSeconds);
     if (left <= 0) startDevelop();
@@ -203,6 +212,7 @@ function loop(now) {
     plate.renderPage(READOUT_SHOWN);                    // the readout appears at once, fully written
     if (s.recorder && s.recorder.seconds > CONFIG.maxVideoSeconds) finishVideo();
   } else {
+    demo.step(now);
     plate.render(0, clock);
   }
 }
